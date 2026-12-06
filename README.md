@@ -70,6 +70,7 @@ On first launch the HUD shows **CONFIG ERROR**: click **EDIT**, set `host`, save
 | `historyHours` | `12` | Window for the history line, 1–336 |
 | `showCluster`, `showHistory` | `true` | Turning one off also skips its query on the cluster |
 | `extraSSHOptions` | `[]` | Extra ssh arguments for every call, e.g. `["-o", "Port=2222"]` |
+| `directLogin` | `true` | With no master connection, try one non-interactive login. Set `false` for login nodes that block your IP after a single failed login (e.g. MFA clusters): the HUD then waits for RECONNECT |
 | `groupJobs` | `true` | Show similar jobs as one row, see [Grouping jobs](#grouping-jobs) |
 | `groupRules` | `[]` | Your own groups, checked before the automatic rule |
 

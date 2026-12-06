@@ -59,7 +59,9 @@ RSS overstates it because it counts shared frameworks.
   - Every fetch uses `BatchMode=yes` and `ControlMaster=no`. Before each fetch, `ssh -O check` (local only) tests the master socket.
   - When the master is up, the fetch also gets `ProxyCommand=/usr/bin/false`. If the socket vanishes in between,
     ssh then fails locally instead of falling back to a direct login.
-  - With no master, the app tries one direct login. Any failure that reached the server sets `directFailed`;
+  - With no master, the app tries one direct login, unless the server's `directLogin` is `false`: then it never
+    logs in itself (`masterOnlyMode`) and shows AUTH REQUIRED until RECONNECT. Some login nodes block
+    the IP for minutes after a single failed BatchMode login. Any failure that reached the server sets `directFailed`;
     after that it only polls the local socket. Pure network errors back off exponentially, up to 15 min.
     `isNetworkError` judges only ssh's final error line (`ssh: connect to host …`, DNS, banner timeout); anything else
     counts as a login. A direct fetch uses `ControlPath=none`: a dead master's socket makes ssh print

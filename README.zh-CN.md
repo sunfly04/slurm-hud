@@ -66,6 +66,7 @@ cd slurm-hud
 | `historyHours` | `12` | 历史统计的时间窗口，1–336 小时 |
 | `showCluster`、`showHistory` | `true` | 关掉后，集群上对应的查询也不再执行 |
 | `extraSSHOptions` | `[]` | 每次 ssh 调用都会带上的额外参数，例如 `["-o", "Port=2222"]` |
+| `directLogin` | `true` | 没有主连接时，先尝试一次非交互式登录。如果登录节点只要失败一次就会封 IP（例如需要 MFA 的集群），请设为 `false`：HUD 会一直等你点 RECONNECT |
 | `groupJobs` | `true` | 相似的作业合并成一行，见[作业分组](#作业分组) |
 | `groupRules` | `[]` | 自定义分组，优先于自动规则 |
 

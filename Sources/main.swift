@@ -26,6 +26,7 @@ struct Config: Codable, Equatable {
     var showCluster = true
     var showHistory = true
     var extraSSHOptions: [String] = []
+    var directLogin = true             // false: never log in on our own, only use the master socket (clusters that ban an IP after one failed login)
     var groupJobs = true               // fold jobs whose names differ only by a number / trailing letter into one row
     var groupRules: [GroupRule] = []   // explicit groups, checked first: [{"match": "<regex on the job name>", "label": "..."}]
 
@@ -43,6 +44,7 @@ struct Config: Codable, Equatable {
         showCluster = try c.decodeIfPresent(Bool.self, forKey: .showCluster) ?? d.showCluster
         showHistory = try c.decodeIfPresent(Bool.self, forKey: .showHistory) ?? d.showHistory
         extraSSHOptions = try c.decodeIfPresent([String].self, forKey: .extraSSHOptions) ?? d.extraSSHOptions
+        directLogin = try c.decodeIfPresent(Bool.self, forKey: .directLogin) ?? d.directLogin
         groupJobs = try c.decodeIfPresent(Bool.self, forKey: .groupJobs) ?? d.groupJobs
         groupRules = try c.decodeIfPresent([GroupRule].self, forKey: .groupRules) ?? d.groupRules
     }
@@ -919,7 +921,8 @@ final class Store: ObservableObject {
         let cached = UserDefaults.standard.string(forKey: envKey)
         // While the user is logging in through the RECONNECT script (fastUntil), only watch for the master:
         // a direct login now would race their MFA, and the 4 s fast polling must never mean 4 s logins.
-        let resolved = cpResolved, knownCP = cp, masterOnlyMode = directFailed || Date() < fastUntil
+        // directLogin=false: the user has to bring the master up (RECONNECT); we never knock ourselves.
+        let resolved = cpResolved, knownCP = cp, masterOnlyMode = directFailed || !cfg.directLogin || Date() < fastUntil
 
         DispatchQueue.global(qos: .utility).async {
             let cp = resolved ? knownCP : SSH.controlPath(cfg)
